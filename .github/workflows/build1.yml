@@ -13,6 +13,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: NewsGuyTor/Blink-Shell-GPL-Builder
+          ref: main
 
       - name: Install dependencies
         run: |
