@@ -214,6 +214,7 @@
 }
 
 - (UIEdgeInsets)additionalCornerInsetsFromRootView:(UIView *)rootView inView:(UIView *)view {
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
     if (@available(iOS 27.1, *)) {
         UIEdgeInsets base = [rootView edgeInsetsForLayoutRegion:
             [UIViewLayoutRegion safeAreaLayoutRegionWithCornerAdaptation:UIViewLayoutRegionAdaptivityAxisNone]];
@@ -233,6 +234,7 @@
             MAX(0, CGRectGetMaxX(baseFrame) - CGRectGetMaxX(horizontalFrame))
         );
     }
+#endif
     return UIEdgeInsetsZero;
 }
 

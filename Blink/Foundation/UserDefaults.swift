@@ -34,6 +34,8 @@ import Foundation
 import BlinkConfig
 
 extension UserDefaults {
-  static var suiteName: String  { XCConfig.infoPlistFullGroupID() }
-  static let suite = UserDefaults(suiteName: suiteName)!
+  static let suite: UserDefaults = {
+    guard !XCConfig.infoPlistGroupID().isEmpty else { return .standard }
+    return UserDefaults(suiteName: XCConfig.infoPlistFullGroupID()) ?? .standard
+  }()
 }

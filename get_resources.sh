@@ -1,10 +1,12 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-(
-    cd Resources/vim
-    curl -L https://github.com/blinksh/vim/releases/download/v9.1.0187/runtime.zip > runtime.zip
-    unzip runtime.zip && mv runtime/* ./ && rm runtime.zip
-)
+cd "$(dirname "${BASH_SOURCE[0]}")"
+temp_dir="$(mktemp -d)"
+trap 'rm -rf "$temp_dir"' EXIT
 
-echo "done"
+curl --fail --location --retry 3 \
+    https://github.com/blinksh/vim/releases/download/v9.1.0187/runtime.zip \
+    --output "$temp_dir/runtime.zip"
+unzip -q "$temp_dir/runtime.zip" -d "$temp_dir"
+cp -R "$temp_dir/runtime/." Resources/vim/

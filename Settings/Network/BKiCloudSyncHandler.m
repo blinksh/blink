@@ -57,7 +57,8 @@ static BKiCloudSyncHandler *sharedHandler = nil;
 
 + (instancetype)sharedHandler
 {
-  if ([BKUserConfigurationManager userSettingsValueForKey:BKUserConfigiCloud]) {
+  if ([XCConfig infoPlistCloudID].length > 0 &&
+      [BKUserConfigurationManager userSettingsValueForKey:BKUserConfigiCloud]) {
     if (sharedHandler == nil) {
       sharedHandler = [[self alloc] init];
     }

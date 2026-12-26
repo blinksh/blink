@@ -2,35 +2,34 @@ name: Build Blink IPA
 
 on:
   workflow_dispatch:
+  push:
 
 permissions:
   contents: read
 
+concurrency:
+  group: personal-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 90
-
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: NewsGuyTor/Blink-Shell-GPL-Builder
-          ref: main
+          persist-credentials: false
 
-      - name: Install dependencies
+      - name: Build unsigned personal IPA
         run: |
-          command -v jq || brew install jq
           xcodebuild -version
-
-      - name: Build Blink
-        run: |
-          bash build-blink-shell-gpl.sh \
-            --version v18.4.2 \
-            --keep-build
+          ./scripts/build-personal-ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Blink-IPA
-          path: dist/*.ipa
+          name: Blink-Personal-IPA
+          path: build/personal/Blink-Personal.ipa
           if-no-files-found: error

@@ -169,7 +169,7 @@ enum BuildAPI {
   }
   
   static func signup(email: String, region: BuildRegion) async throws {
-    guard let receiptB64 = Bundle.main.receiptB64() else {
+    guard Purchases.isConfigured, let receiptB64 = Bundle.main.receiptB64() else {
       throw BuildAPIError.noReceipt
     }
     
@@ -233,7 +233,7 @@ enum BuildAPI {
   
   static func loginWithToken(token: Data) async throws {
     try token.write(to: BlinkPaths.blinkBuildTokenURL()!)
-    if let buildId = TokioSignals.getBuildId() {
+    if Purchases.isConfigured, let buildId = TokioSignals.getBuildId() {
       let _ = try await Purchases.shared.logIn(buildId)
     }
   }
