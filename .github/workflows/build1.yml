@@ -1,0 +1,33 @@
+name: Build Blink IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          command -v jq || brew install jq
+          xcodebuild -version
+
+      - name: Build Blink
+        run: |
+          bash build-blink-shell-gpl.sh \
+            --version v18.4.2 \
+            --keep-build
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Blink-IPA
+          path: dist/*.ipa
+          if-no-files-found: error
