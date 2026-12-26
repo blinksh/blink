@@ -58,7 +58,9 @@ public class AppStoreEntitlementsSource: NSObject, EntitlementsSource, Purchases
   }
   
   public func startUpdates() {
-    Purchases.shared.delegate = self
+    if Purchases.isConfigured {
+      Purchases.shared.delegate = self
+    }
   }
 }
 
@@ -78,9 +80,12 @@ fileprivate extension EntitlementPeriodType {
 }
 
 func configureRevCat() {
+  let apiKey = XCConfig.infoPlistRevCatPubliKey()
+  guard !apiKey.isEmpty else { return }
+
   Purchases.logLevel = .error
   let cfg = Configuration
-    .builder(withAPIKey: XCConfig.infoPlistRevCatPubliKey())
+    .builder(withAPIKey: apiKey)
     .with(appUserID: nil)
     .with(userDefaults: UserDefaults.suite)
     .build()

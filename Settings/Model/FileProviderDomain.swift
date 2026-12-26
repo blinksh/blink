@@ -232,10 +232,17 @@ class FileProviderDomain: Identifiable, Codable, Equatable {
 }
 
 extension _NSFileProviderManager {
+  static let isAvailable: Bool = {
+    guard let plugins = Bundle.main.builtInPlugInsURL else { return false }
+    let provider = plugins.appendingPathComponent("BlinkFileProviderExtension.appex", isDirectory: true)
+    return FileManager.default.fileExists(atPath: provider.path)
+  }()
+
   @objc static func syncWithBKHosts() {
+    guard isAvailable else { return }
     getDomainsWithCompletionHandler { nsDomains, err in
-      guard err == nil else {
-        print("get domains error", err!)
+      if let err {
+        print("get domains error", err)
         return
       }
       FileProviderDomain._syncDomainsForAllHosts(installedDomains: nsDomains)

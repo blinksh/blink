@@ -71,6 +71,35 @@ Bugs should be reported here on GitHub. If you have any questions or want to mak
 
 We can't wait to receive your valuable feedback. Enjoy!
 
+## Personal iPhone build
+
+This fork builds Blink Shell from its own source. The personal build supports
+arm64 devices running iOS 17.6 or later.
+
+1. Open the [Build Blink IPA workflow](https://github.com/JellyFangThunderBucket/blank/actions/workflows/build1.yml)
+   and run it, or open the latest successful run for your branch.
+2. Under **Artifacts**, download **Blink-Personal-IPA** and extract
+   `Blink-Personal.ipa` from the downloaded zip.
+3. Sign and install the IPA with [AltStore Classic](https://altstore.io/) using
+   your free Apple Account. Follow AltStore's setup instructions for your Mac
+   or Windows PC, including enabling Developer Mode on your iPhone if prompted.
+   Free-account signing lasts seven days. Refresh the app through AltStore
+   before it expires.
+
+The personal build uses on-device storage and the app's own Keychain. It omits
+iCloud sync, the Files app's remote file provider, and App Store purchases.
+Local terminal tools and SSH, SFTP, and Mosh use the existing source.
+
+To create the unsigned IPA locally on a Mac with Xcode 26 or later and the iOS
+SDK installed, clone this fork and run:
+
+```bash
+./scripts/build-personal-ipa.sh
+```
+
+The IPA is written to `build/personal/Blink-Personal.ipa`. See [COPYING](COPYING)
+for the source license and notices.
+
 ## Build
 ![CI](https://github.com/blinksh/blink/workflows/CI/badge.svg)
 

@@ -33,6 +33,7 @@
 import Foundation
 import SwiftUI
 import LocalAuthentication
+import BlinkConfig
 
 struct SettingsView: View {
 
@@ -164,13 +165,15 @@ struct SettingsView: View {
           SnippetsConfigView()
         }
 
-        RowWithStoryBoardId(content: {
-          HStack {
-            Label("iCloud Sync", systemImage: "icloud")
-            Spacer()
-            Text(_iCloudSyncOn ? "On" : "Off").foregroundColor(.secondary)
-          }
-        }, storyBoardId: "BKiCloudConfigurationViewController")
+        if !XCConfig.infoPlistCloudID().isEmpty {
+          RowWithStoryBoardId(content: {
+            HStack {
+              Label("iCloud Sync", systemImage: "icloud")
+              Spacer()
+              Text(_iCloudSyncOn ? "On" : "Off").foregroundColor(.secondary)
+            }
+          }, storyBoardId: "BKiCloudConfigurationViewController")
+        }
 
         RowWithStoryBoardId(content: {
           HStack {

@@ -572,28 +572,30 @@ struct HostView: View {
         }
       }.disabled(!_enabled)
 
-      Section(header: Label("Files.app", systemImage: "folder"),
-              footer: Text("Access remote file systems from the Files.app. [Learn More](https://docs.blink.sh/advanced/files-app)")) {
-        ForEach(_domains, content: { FileDomainRow(domain: $0, alias: _cleanAlias, refreshList: _refreshDomainsList, saveHost: _saveHost) })
-          .onDelete { indexSet in
-            _domains.remove(atOffsets: indexSet)
-          }
-        Button(
-          action: {
-            let displayName = _cleanAlias
-            _domains.append(FileProviderDomain(
-              id:UUID(),
-              displayName: displayName.isEmpty ? "Location Name" : displayName,
-              remotePath: "~",
-              proto: "sftp",
-              useReplicatedExtension: true
-            ))
-          },
-          label: { Label("Add Location", systemImage: "folder.badge.plus") }
-        )
+      if _NSFileProviderManager.isAvailable {
+        Section(header: Label("Files.app", systemImage: "folder"),
+                footer: Text("Access remote file systems from the Files.app. [Learn More](https://docs.blink.sh/advanced/files-app)")) {
+          ForEach(_domains, content: { FileDomainRow(domain: $0, alias: _cleanAlias, refreshList: _refreshDomainsList, saveHost: _saveHost) })
+            .onDelete { indexSet in
+              _domains.remove(atOffsets: indexSet)
+            }
+          Button(
+            action: {
+              let displayName = _cleanAlias
+              _domains.append(FileProviderDomain(
+                id:UUID(),
+                displayName: displayName.isEmpty ? "Location Name" : displayName,
+                remotePath: "~",
+                proto: "sftp",
+                useReplicatedExtension: true
+              ))
+            },
+            label: { Label("Add Location", systemImage: "folder.badge.plus") }
+          )
+        }
+        .id(_domainsListVersion)
+        .disabled(!_enabled)
       }
-      .id(_domainsListVersion)
-      .disabled(!_enabled)
     }
     .listStyle(GroupedListStyle())
     .alert(errorMessage: $_errorMessage)

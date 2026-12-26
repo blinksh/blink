@@ -393,11 +393,13 @@ struct NewOfferingTermsButtons: View {
         }
           .foregroundColor(BlinkColors.termsText).font(BlinkFonts.btnSub)
 
-        Text("•").foregroundColor(BlinkColors.termsText).font(BlinkFonts.btnSub)
-        Button("COPY ID") {
-          UIPasteboard.general.string = _purchases.getUserID()
-        }
+        if let userID = _purchases.getUserID() {
+          Text("•").foregroundColor(BlinkColors.termsText).font(BlinkFonts.btnSub)
+          Button("COPY ID") {
+            UIPasteboard.general.string = userID
+          }
           .foregroundColor(BlinkColors.termsText).font(BlinkFonts.btnSub)
+        }
 
       }
         .padding()

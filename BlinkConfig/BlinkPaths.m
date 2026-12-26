@@ -67,23 +67,35 @@ NSString *__iCloudsDriveDocumentsPath = nil;
 + (NSString *)groupContainerPath {
   if (__groupContainerPath == nil) {
 
-    NSString *groupID = [XCConfig infoPlistFullGroupID];
-
-    NSFileManager *fm = [NSFileManager defaultManager];
-    NSString *path = [fm containerURLForSecurityApplicationGroupIdentifier:groupID].path;
-    __groupContainerPath = path;
+    NSFileManager *fm = NSFileManager.defaultManager;
+    if ([XCConfig infoPlistGroupID].length > 0) {
+      __groupContainerPath = [fm containerURLForSecurityApplicationGroupIdentifier:[XCConfig infoPlistFullGroupID]].path;
+    }
+    if (__groupContainerPath == nil) {
+      NSURL *support = [fm URLForDirectory:NSApplicationSupportDirectory
+                                  inDomain:NSUserDomainMask
+                          appropriateForURL:nil
+                                      create:YES
+                                       error:nil];
+      __groupContainerPath = support.path;
+    }
   }
   return __groupContainerPath;
 }
 
 + (NSString *)iCloudDriveDocuments
 {
+  if ([XCConfig infoPlistCloudID].length == 0) {
+    return nil;
+  }
   if (__iCloudsDriveDocumentsPath == nil) {
     NSString *iCloudID = [XCConfig infoPlistFullCloudID];
     NSFileManager *fm = [NSFileManager defaultManager];
     NSString *path = [[fm URLForUbiquityContainerIdentifier:iCloudID] URLByAppendingPathComponent:@"Documents"].path;
-    [self _ensureFolderAtPath:path];
-    __iCloudsDriveDocumentsPath = path;
+    if (path != nil) {
+      [self _ensureFolderAtPath:path];
+      __iCloudsDriveDocumentsPath = path;
+    }
   }
 
   return __iCloudsDriveDocumentsPath;
@@ -91,8 +103,11 @@ NSString *__iCloudsDriveDocumentsPath = nil;
 
 + (void)linkICloudDriveIfNeeded
 {
-  [self _linkAtPath:[[self homePath] stringByAppendingPathComponent:@"iCloud"]
-    destinationPath:[self iCloudDriveDocuments]];
+  NSString *destination = [self iCloudDriveDocuments];
+  if (destination != nil) {
+    [self _linkAtPath:[[self homePath] stringByAppendingPathComponent:@"iCloud"]
+      destinationPath:destination];
+  }
 }
 
 + (void)linkDocumentsIfNeeded {

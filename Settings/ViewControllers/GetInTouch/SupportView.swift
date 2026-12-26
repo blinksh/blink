@@ -103,11 +103,13 @@ struct SupportView: View {
         }
       }
 
-      Section(header: Text("Internals")) {
-        Button {
-          UIPasteboard.general.string = Purchases.shared.appUserID
-        } label: {
-          Label("Copy User ID", systemImage: "doc.on.clipboard")
+      if Purchases.isConfigured {
+        Section(header: Text("Internals")) {
+          Button {
+            UIPasteboard.general.string = Purchases.shared.appUserID
+          } label: {
+            Label("Copy User ID", systemImage: "doc.on.clipboard")
+          }
         }
       }
     }

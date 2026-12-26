@@ -74,6 +74,11 @@ class PurchasesUserModel: ObservableObject {
     store = RevenueCatStoreClient()
 #endif
 
+    guard Purchases.isConfigured else {
+      productsUnavailableMessage = "Purchases are unavailable in this build."
+      return
+    }
+
     // Products load whenever there is a connection and they are still missing. The first
     // update arrives right after start, so this is also the initial load.
     pathMonitor.pathUpdateHandler = { [weak self] path in
@@ -238,7 +243,9 @@ class PurchasesUserModel: ObservableObject {
     return blinkPlusIntroOffer?.status == IntroEligibilityStatus.eligible
   }
 
-  func getUserID() -> String { Purchases.shared.appUserID }
+  func getUserID() -> String? {
+    Purchases.isConfigured ? Purchases.shared.appUserID : nil
+  }
 
   // MARK: Trial reminders
 
@@ -471,7 +478,16 @@ enum StorePurchase {
   case cancelled
 }
 
-enum StoreClientError: Error {
+enum StoreClientError: LocalizedError {
+  case unavailable
+
+  var errorDescription: String? {
+    switch self {
+    case .unavailable: return "Purchases are unavailable in this build."
+    case .pending, .alreadyPurchased: return nil
+    }
+  }
+
   case pending
   case alreadyPurchased
 }
@@ -488,10 +504,12 @@ protocol StoreClient {
 @MainActor
 struct RevenueCatStoreClient: StoreClient {
   func sync() async throws {
+    guard Purchases.isConfigured else { throw StoreClientError.unavailable }
     _apply(try await Purchases.shared.syncPurchases())
   }
 
   func purchase(_ product: StoreProduct) async throws -> StorePurchase {
+    guard Purchases.isConfigured else { throw StoreClientError.unavailable }
     do {
       let result = try await Purchases.shared.purchase(product: product)
       if result.userCancelled {
@@ -512,6 +530,7 @@ struct RevenueCatStoreClient: StoreClient {
   }
 
   func restore() async throws {
+    guard Purchases.isConfigured else { throw StoreClientError.unavailable }
     _apply(try await Purchases.shared.restorePurchases())
   }
 

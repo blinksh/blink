@@ -86,10 +86,11 @@ extension URL {
       }
     }
     var components = URLComponents(url: self, resolvingAgainstBaseURL: false)!
-    components.queryItems = [
-      URLQueryItem(name: "pid", value: Purchases.shared.appUserID),
-      URLQueryItem(name: "customer_tier", value: tier())
-    ] + additionalParams
+    var items = [URLQueryItem(name: "customer_tier", value: tier())]
+    if Purchases.isConfigured {
+      items.insert(URLQueryItem(name: "pid", value: Purchases.shared.appUserID), at: 0)
+    }
+    components.queryItems = items + additionalParams
     
     return components.url!
   }
